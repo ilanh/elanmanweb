@@ -1,9 +1,31 @@
 from django import forms
-from django.conf import settings
-from django.forms.formsets import formset_factory
+from django.forms import formset_factory
 from extender.models import RoleObject, LogicalGroupObject, ConfigValueObject, ApiValueObject
 
-User = settings.AUTH_USER_MODEL
+# Placeholder choices until brands/regions come from earlier wizard steps.
+PLACEHOLDER_CHOICES = [('a1', 'a1'), ('b2', 'b2')]
+
+
+# Choices are callables so the DB is queried when a form is built, not at import time
+# (import-time queries break `migrate` on an empty DB and serve stale options).
+def public_roles(**filters):
+    return [(str(x.exid), str(x.shortname)) for x in RoleObject.objects.filter(ispublic=True, **filters)]
+
+
+def base_roles():
+    return public_roles(addon=False)
+
+
+def public_logicalgroups():
+    return [(str(x.exid), str(x.shortname)) for x in LogicalGroupObject.objects.filter(ispublic=True)]
+
+
+def public_configvalues():
+    return [(str(x.exid), str(x.desc)) for x in ConfigValueObject.objects.filter(ispublic=True)]
+
+
+def public_apivalues():
+    return [(str(x.exid), str(x.desc)) for x in ApiValueObject.objects.filter(ispublic=True)]
 
 class RegionForm(forms.Form):
     shortname = forms.CharField(max_length=16)
@@ -20,57 +42,57 @@ class BrandForm(forms.Form):
 
 class ServerNodeForm(forms.Form):
     fullname = forms.CharField(max_length=32)
-    role = forms.ChoiceField(choices=[(str(x.exid), str(x.shortname)) for x in RoleObject.objects.filter(addon=False, ispublic=True)])
-    brand = forms.ChoiceField(choices=['a1','b2'])
-    region = forms.ChoiceField(choices=['a1', 'b2'])
+    role = forms.ChoiceField(choices=base_roles)
+    brand = forms.ChoiceField(choices=PLACEHOLDER_CHOICES)
+    region = forms.ChoiceField(choices=PLACEHOLDER_CHOICES)
     logicalgroup = forms.ChoiceField(
-        choices=[(str(x.exid), str(x.shortname)) for x in LogicalGroupObject.objects.filter(ispublic=True)])
+        choices=public_logicalgroups)
 
 
 class ConfigLevelForm(forms.Form):
     value = forms.ChoiceField(
-        choices=[(str(x.exid), str(x.desc)) for x in ConfigValueObject.objects.filter(ispublic=True)])
+        choices=public_configvalues)
     role = forms.MultipleChoiceField(
-        choices=[(str(x.exid), str(x.shortname)) for x in RoleObject.objects.filter(ispublic=True)],
+        choices=public_roles,
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
     brand = forms.MultipleChoiceField(
-        choices=['a1', 'b2'],
+        choices=PLACEHOLDER_CHOICES,
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
     region = forms.MultipleChoiceField(
-        choices=['a1', 'b2'],
+        choices=PLACEHOLDER_CHOICES,
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
     logicalgroup = forms.MultipleChoiceField(
-        choices=[(str(x.exid), str(x.shortname)) for x in LogicalGroupObject.objects.filter(ispublic=True)],
+        choices=public_logicalgroups,
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
 
 
 class ApiLevelForm(forms.Form):
-    value = forms.ChoiceField(choices=[(str(x.exid), str(x.desc)) for x in ApiValueObject.objects.filter(ispublic=True)])
+    value = forms.ChoiceField(choices=public_apivalues)
     role = forms.MultipleChoiceField(
-        choices=[(str(x.exid), str(x.shortname)) for x in RoleObject.objects.filter(ispublic=True)],
+        choices=public_roles,
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
     brand = forms.MultipleChoiceField(
-        choices=['a1', 'b2'],
+        choices=PLACEHOLDER_CHOICES,
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
     region = forms.MultipleChoiceField(
-        choices=['a1', 'b2'],
+        choices=PLACEHOLDER_CHOICES,
         widget=forms.CheckboxSelectMultiple,
         required=False
     )
     logicalgroup = forms.MultipleChoiceField(
-        choices=[(str(x.exid), str(x.shortname)) for x in LogicalGroupObject.objects.filter(ispublic=True)],
+        choices=public_logicalgroups,
         widget=forms.CheckboxSelectMultiple,
         required=False
     )

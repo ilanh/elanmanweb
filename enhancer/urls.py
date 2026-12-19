@@ -1,12 +1,12 @@
-from django.conf.urls import url
+from django.urls import path
 from .views import *
 
 app_name = 'enhancer'
 
 urlpatterns = [
-    url(r'^$', PublicContribListView.as_view(), name='index'),
-    url(r'^create/$', PublicContribCreateView.as_view(), name='create'),
-    url(r'^(?P<slug>[\w-]+)/$', PublicContribDetailView.as_view(), name='get'),
-    url(r'^(?P<slug>[\w-]+)/edit/$', PublicContribUpdateView.as_view(), name='edit'),
-    url(r'^(?P<slug>[\w-]+)/del/$', PublicContribDeletelView.as_view(), name='del'),
+    path('', PublicContribListView.as_view(), name='index'),
+    path('create/', PublicContribCreateView.as_view(), name='create'),
+    path('<slug:slug>/', PublicContribDetailView.as_view(), name='get'),
+    path('<slug:slug>/edit/', PublicContribUpdateView.as_view(), name='edit'),
+    path('<slug:slug>/del/', PublicContribDeletelView.as_view(), name='del'),
 ]

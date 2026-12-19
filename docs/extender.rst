@@ -20,10 +20,10 @@ extender\.models
     :undoc-members:
     :show-inheritance:
 
-extender\.utils
----------------
+elanmanweb\.utils
+-----------------
 
-.. automodule:: extender.utils
+.. automodule:: elanmanweb.utils
     :members:
     :undoc-members:
     :show-inheritance:

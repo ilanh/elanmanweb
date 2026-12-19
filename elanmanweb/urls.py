@@ -1,23 +1,21 @@
-from django.conf.urls import url, include
 from django.conf import settings
 from django.contrib import admin
+from django.urls import include, path
+
 from extender.views import HomeView, hello
 from runnow.views import AnswerWizard, FORMS
 
 urlpatterns = [
-    url(r'^$', HomeView.as_view(), name='index'),
-    url(r'^admin/', admin.site.urls),
-    url(r'^accounts/', include('allauth.urls')),
-    url(r'^dev/', include('extender.urls')),
-    url(r'^start/$', AnswerWizard.as_view(FORMS)),
-    url(r'^api/hello/$', hello, name='hello'),
-    url(r'^contrib/', include('enhancer.urls')),
+    path('', HomeView.as_view(), name='index'),
+    path('admin/', admin.site.urls),
+    path('accounts/', include('allauth.urls')),
+    path('dev/', include('extender.urls')),
+    path('start/', AnswerWizard.as_view(FORMS)),
+    path('api/hello/', hello, name='hello'),
+    path('contrib/', include('enhancer.urls')),
 ]
 
-if settings.DEBUG:
-    import debug_toolbar
+if settings.DEBUG and 'debug_toolbar' in settings.INSTALLED_APPS:
+    from debug_toolbar.toolbar import debug_toolbar_urls
 
-    urlpatterns = [
-                      url(r'^__debug__/', include(debug_toolbar.urls)),
-                  ] + urlpatterns
-
+    urlpatterns += debug_toolbar_urls()
