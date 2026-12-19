@@ -58,6 +58,9 @@ venv.bak/
 .spyderproject
 .spyproject
 .ropeproject
+.idea/
+.DS_Store
+static/assets/
 /site
 .mypy_cache/
 staticfiles/
